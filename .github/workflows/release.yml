@@ -1,27 +1,48 @@
 name: Release APK
 
-# Builds the private Scorpio256/book-shelf code here (public repository = free Actions minutes),
-# signs the APK, tags the version in the private repository and publishes the release in this one.
-# Runs ONLY when started by hand. Nothing from the source or the build is uploaded or cached:
-# no artifacts, Gradle cache off (a fork pull request could read this repository's caches).
+# Builds the signed release APK of the private repository Scorpio256/book-shelf and publishes it here.
+# The app reads its updates from the releases of this repository.
+#
+# THIS REPOSITORY IS PUBLIC, and so are its logs, caches and artifacts. Therefore:
+#  - the workflow starts only by hand (needs write access); never add pull_request or pull_request_target,
+#  - Gradle output is not printed (gradle-quiet.sh), it can quote the private code,
+#  - no caches and no artifacts are stored,
+#  - only GitHub's own actions are used, pinned to a commit.
+#
+# Secrets: SOURCE_TOKEN (fine-grained token, Contents: read-only on Scorpio256/book-shelf only),
+# ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 
 on:
   workflow_dispatch:
 
+permissions: {}
+
+# Releases never overlap, so two quick runs cannot pick the same version number.
 concurrency:
   group: release
   cancel-in-progress: false
-
-permissions:
-  # Creating the release in this repository
-  contents: write
 
 jobs:
   release:
     name: 📦 Build & release APK
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      # Creating the release and its tag in this repository.
+      contents: write
+    env:
+      SOURCE_REPO: Scorpio256/book-shelf
+      # Certificate of every BookShelf release so far. Another key could not update installed apps.
+      CERT_SHA256: 479b76f5fe5f8f2060cdb220a0a0da98c928297ab3009b84083b34267d917312
     steps:
-      - name: 🔐 Check secrets
+      - name: 🛑 Only from master
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Releases are built from master only (this run: $GITHUB_REF)."
+            exit 1
+          fi
+
+      - name: 🔐 Check that all secrets are set
         env:
           SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -29,98 +50,87 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          MISSING=0
           for v in SOURCE_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [ -z "${!v}" ]; then
               echo "::error::Repository secret $v is missing."
-              exit 1
+              MISSING=1
             fi
           done
+          exit "$MISSING"
 
-      - name: 🚚 Get the private code (master)
-        uses: actions/checkout@v7
+      - name: 🚚 Get the release scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: Scorpio256/book-shelf
+          persist-credentials: false
+
+      - name: 🚚 Get the app's code (private)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ env.SOURCE_REPO }}
           ref: master
           token: ${{ secrets.SOURCE_TOKEN }}
-          path: src
+          path: source
           # Full history and tags: the version number and the release notes come from them.
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: 🏷️ Pick the version and create its tag (pushed after the build)
-        working-directory: src
-        run: |
-          OUT="$(bash .github/release/version.sh)"
-          VERSION="$(echo "$OUT" | sed -n 1p)"
-          VERSION_CODE="$(echo "$OUT" | sed -n 2p)"
-          echo "Version: $VERSION (versionCode $VERSION_CODE)"
-          {
-            echo "VERSION=$VERSION"
-            echo "VERSION_CODE=$VERSION_CODE"
-          } >> "$GITHUB_ENV"
-
-      - name: 🔑 Decode the keystore
+      - name: 🏷️ Pick the version
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          KEYSTORE="$RUNNER_TEMP/release.jks"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
-          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/pick-version.sh source
 
       - name: ☕ Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: 🐘 Set up Gradle (no cache)
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-disabled: true
-
       - name: 🧪 Unit tests
-        working-directory: src
-        run: ./gradlew test
+        run: bash .github/release/gradle-quiet.sh source test
 
       - name: 🏗️ Build signed release APK
-        working-directory: src
         env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease -PappVersionName="$VERSION" -PappVersionCode="$VERSION_CODE"
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          bash .github/release/gradle-quiet.sh source :app:assembleRelease \
+            -PappVersionName="$VERSION" -PappVersionCode="$VERSION_CODE"
 
       - name: ✍️ Verify signature and name the APK
         run: |
-          APK="$(ls src/app/build/outputs/apk/release/*.apk | grep -v unsigned | head -1)"
+          APK="$(find source/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)"
           if [ -z "$APK" ]; then
             echo "::error::No signed APK found."
             exit 1
           fi
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
-          "$APKSIGNER" verify "$APK"
+          CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
+          if ! grep -qi "certificate SHA-256 digest: $CERT_SHA256" <<< "$CERTS"; then
+            echo "::error::The APK is signed with a different key than the earlier releases."
+            exit 1
+          fi
           mkdir -p dist
           cp "$APK" "dist/BookShelf-$VERSION.apk"
           (cd dist && sha256sum "BookShelf-$VERSION.apk" > "BookShelf-$VERSION.apk.sha256")
+          # The next release lists the changes since this commit.
+          echo "$SOURCE_COMMIT" > dist/source-commit.txt
 
-      - name: 🏷️ Push the version tag to the private repository
-        working-directory: src
-        run: git push origin "refs/tags/$VERSION"
-
-      - name: 🚀 Create the release here
+      - name: 🚀 Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Release notes = tag message without its first line ("Release <version>").
-          git -C src tag -l --format='%(contents)' "$VERSION" | tail -n +3 > release-notes.md
           gh release create "$VERSION" \
             "dist/BookShelf-$VERSION.apk" \
             "dist/BookShelf-$VERSION.apk.sha256" \
+            dist/source-commit.txt \
             --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
+            --target master \
             --title "Knihovna $VERSION" \
-            --notes-file release-notes.md \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
             --latest
-
-      - name: 🧹 Remove the keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"

@@ -1,22 +1,31 @@
 # Knihovna – vydání
 
-Instalační soubory (APK) aplikace **Knihovna** pro Android. Zdrojový kód je soukromý.
+Instalační soubory aplikace **Knihovna** (Book Shelf), Android aplikace pro katalogizaci domácí knihovny.
+Zdrojový kód tu není, je v soukromém repozitáři.
 
-Nejnovější verzi najdeš v [Releases](../../releases/latest). Aplikace sama kontroluje, jestli tu není novější verze
-(Nastavení → O aplikaci), a nabídne její stažení. Každé APK má vedle sebe soubor `.sha256` s kontrolním součtem.
+## Instalace
 
-## Jak vzniká vydání
+1. V telefonu otevři [nejnovější vydání](https://github.com/Scorpio256/book-shelf-releases/releases/latest).
+2. Stáhni soubor `BookShelf-….apk` a otevři ho.
+3. Android se zeptá, jestli smí prohlížeč instalovat aplikace. Povol to a potvrď instalaci.
 
-Workflow **Release APK** (Actions → Release APK → Run workflow) stáhne soukromý kód, spustí testy, sestaví
-a podepíše APK, označí verzi tagem `RRRR.MM.N` v soukromém repozitáři a vytvoří tady vydání.
-Spouští se jen ručně. Do repozitáře se neukládají žádné soubory s kódem ani mezivýsledky buildu.
+Další verze nabídne aplikace sama: **Nastavení → O aplikaci → Zkontrolovat aktualizace**.
 
-Potřebné secrets (Settings → Secrets and variables → Actions):
+## Ověření souboru
 
-| Secret | Obsah |
-| --- | --- |
-| `SOURCE_TOKEN` | Fine-grained token jen pro `Scorpio256/book-shelf`, Contents: Read and write (čtení kódu a push tagu verze) |
-| `ANDROID_KEYSTORE_BASE64` | Podpisový klíč (keystore) v base64 |
-| `ANDROID_KEYSTORE_PASSWORD` | Heslo ke keystore |
-| `ANDROID_KEY_ALIAS` | Alias klíče |
-| `ANDROID_KEY_PASSWORD` | Heslo ke klíči |
+Vedle každého APK je soubor `.sha256` s kontrolním součtem. Všechna vydání jsou podepsaná stejným klíčem,
+SHA-256 otisk certifikátu:
+
+```
+479b76f5fe5f8f2060cdb220a0a0da98c928297ab3009b84083b34267d917312
+```
+
+## Nové vydání (pro autora)
+
+**Actions → Release APK → Run workflow.** Workflow stáhne větev `master` ze soukromého repozitáře, spustí testy,
+sestaví a podepíše APK a zveřejní ho tady. Spouští se jen ručně.
+
+Potřebuje secrets `SOURCE_TOKEN` (fine-grained token, jen `book-shelf`, Contents: Read-only),
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` a `ANDROID_KEY_PASSWORD`.
+
+Repozitář je veřejný včetně výpisů z běhů. Výstup Gradlu se proto nevypisuje a neukládají se žádné artefakty ani cache.
