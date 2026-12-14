@@ -1,15 +1,83 @@
-# Knihovna – vydání
+# Knihovna
 
-Instalační soubory aplikace **Knihovna** (Book Shelf), Android aplikace pro katalogizaci domácí knihovny.
-Zdrojový kód tu není, je v soukromém repozitáři.
+**Katalog domácí knihovny v telefonu.** Přiložíš knihu ke kameře a Knihovna ji sama vyfotí, přečte název
+a autora a doplní zbytek z katalogu Národní knihovny ČR. Bez registrace, bez reklam a bez cloudu:
+všechno zůstává v tvém telefonu.
+
+[**⬇ Stáhnout nejnovější verzi**](https://github.com/Scorpio256/book-shelf-releases/releases/latest)
+
+Aplikace je pro Android 12 a novější. Je zdarma a je v češtině.
+
+---
+
+## Co umí
+
+### Rychlé skenování
+- **Kniha po knize.** Telefon drží na stojánku, ty přikládáš obálky. Jakmile je kniha v klidu v rámečku,
+  aplikace ji vyfotí, pípne a zavibruje a můžeš přiložit další. Poslední knihu jde jedním dotykem smazat.
+- **Čárový kód a ISBN.** Když obálka nestačí, aplikace si řekne o čárový kód. U starších knih bez ISBN
+  přečte kód publikace nebo vyfotíš titulní list.
+- **Celá police najednou** (zkušební funkce). Vyfotíš hřbety a aplikace z jedné fotky pozná víc knih.
+  Před uložením všechno zkontroluješ.
+- **Z galerie.** Fotku obálky nebo police stačí do aplikace sdílet z galerie.
+- **Ručně.** Knihu jde přidat i napsáním názvu a autora.
+
+### Dohledání údajů
+- Rok vydání, nakladatel, ISBN, počet stran, žánr a série se doplní z katalogu **Národní knihovny ČR**.
+  Když ji nezná, zkusí volitelně katalogy dalších českých knihoven a Open Library.
+- U každé knihy si můžeš vybrat jiné vydání, když se trefí jiné, než máš doma.
+- Knihy, u kterých si aplikace není jistá, označí **„ke kontrole“**. Označit je můžeš i sám.
+- Volitelně se stáhne obálka z Google Books. Vlastní fotku obálky jde oříznout nebo vyměnit.
+- Bez internetu se kniha uloží hned a údaje se dohledají, až bude připojení.
+
+### Tvoje knihovna
+- Mřížka obálek, hledání podle názvu, autora nebo žánru a filtry (ke kontrole, bez ISBN, půjčené, podle umístění).
+- **Umístění:** místnosti, knihovny a police, i vnořené. Knihy jde skenovat rovnou na konkrétní polici.
+- **Čtení:** stav (rozečteno, přečteno, odloženo), hodnocení, poznámka, data a statistiky přečtených knih po letech.
+- **Půjčené knihy:** komu a do kdy, s připomínkou knih po termínu.
+- **Seznam přání:** knihy, které chceš koupit, včetně cen v různých obchodech. V obchodě naskenuješ čárový kód
+  a hned vidíš, jestli už knihu doma nemáš. Koupenou knihu přesuneš jedním dotykem do knihovny.
+- Hromadné úpravy a mazání více knih najednou.
+
+### Záloha a export
+- **Záloha celé aplikace** do jednoho souboru: knihy, nastavení i všechny fotky. Hodí se i pro přechod na nový telefon.
+  Uložit ji jde kamkoliv, třeba na Google Disk. Volitelně se zálohuje automaticky jednou týdně do složky v telefonu.
+- **Export** do CSV (otevře se v Excelu), JSON a do formátu pro **Goodreads a StoryGraph**. Seznam přání jde vyexportovat zvlášť.
+
+### Vzhled
+Moderní vzhled s tmavým režimem. Barvy se volitelně přizpůsobí tapetě telefonu (Material You).
+
+---
+
+## Soukromí
+
+- Žádný účet, žádný server autora, žádné reklamy ani sledování.
+- Text z obálek se rozpoznává **přímo v telefonu**. Fotky nikam neodcházejí.
+- Aplikace se připojuje jen ke katalogům knihoven (posílá ISBN nebo název a autora), ke Google Books kvůli obálkám
+  a jednou denně ke GitHubu kvůli nové verzi. Každé z toho jde v nastavení vypnout.
+
+---
 
 ## Instalace
 
 1. V telefonu otevři [nejnovější vydání](https://github.com/Scorpio256/book-shelf-releases/releases/latest).
-2. Stáhni soubor `BookShelf-….apk` a otevři ho.
-3. Android se zeptá, jestli smí prohlížeč instalovat aplikace. Povol to a potvrď instalaci.
+2. V části **Assets** stáhni soubor `BookShelf-….apk` a otevři ho.
+3. Android se zeptá, jestli smí prohlížeč (nebo Soubory) instalovat aplikace. Povol to a potvrď instalaci.
+4. Spusť **Knihovnu** a povol přístup ke kameře.
 
-Další verze nabídne aplikace sama: **Nastavení → O aplikaci → Zkontrolovat aktualizace**.
+Aplikace zatím není na Google Play, proto se instaluje ze souboru. Při instalaci může Google Play Protect
+upozornit na neznámou aplikaci. Stačí zvolit, že ji chceš přesto nainstalovat.
+
+## Aktualizace
+
+Knihovna se jednou denně při spuštění podívá, jestli je nová verze. Když je, nabídne ji. Po potvrzení
+soubor sama stáhne, ověří a spustí instalaci. Knihy i nastavení zůstanou.
+
+Ručně to jde v **Nastavení → O aplikaci**, kde také automatickou kontrolu vypneš.
+Nové verze se dají stáhnout i ručně ze stránky [Vydání](https://github.com/Scorpio256/book-shelf-releases/releases)
+a nainstalovat přes tu stávající.
+
+Čísla verzí mají tvar `rok.měsíc.pořadí`, například `2026.12.1`.
 
 ## Ověření souboru
 
@@ -20,15 +88,11 @@ SHA-256 otisk certifikátu:
 479b76f5fe5f8f2060cdb220a0a0da98c928297ab3009b84083b34267d917312
 ```
 
-## Nové vydání (pro autora)
+---
 
-Obvykle se spouští ze soukromého repozitáře: **book-shelf → Actions → Dispatch release → Run workflow**.
-Ten spustí tady workflow **Release APK**, které stáhne větev `master` ze soukromého repozitáře, spustí testy,
-sestaví a podepíše APK a zveřejní ho tady. Po úspěchu spustí v `book-shelf` workflow **Publish release**,
-které označí sestavený commit tagem verze a uloží tam kopii vydání. Jde ho spustit i ručně přímo tady.
+## Podpora
 
-Potřebuje secrets `SOURCE_TOKEN` (fine-grained token, jen `book-shelf`, Contents: Read-only),
-`CALLBACK_TOKEN` (fine-grained token, jen `book-shelf`, Actions: Read and write, k kódu nemá přístup),
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` a `ANDROID_KEY_PASSWORD`.
+Aplikace je zdarma. Když se ti líbí, můžeš autora podpořit přes [Revolut](https://revolut.me/scorpio256)
+(odkaz je i v aplikaci v **Nastavení → O aplikaci**).
 
-Repozitář je veřejný včetně výpisů z běhů. Výstup Gradlu se proto nevypisuje a neukládají se žádné artefakty ani cache.
+Zdrojový kód není veřejný. Tento repozitář slouží jen ke zveřejňování instalačních souborů.
