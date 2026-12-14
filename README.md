@@ -22,10 +22,13 @@ SHA-256 otisk certifikátu:
 
 ## Nové vydání (pro autora)
 
-**Actions → Release APK → Run workflow.** Workflow stáhne větev `master` ze soukromého repozitáře, spustí testy,
-sestaví a podepíše APK a zveřejní ho tady. Spouští se jen ručně.
+Obvykle se spouští ze soukromého repozitáře: **book-shelf → Actions → Dispatch release → Run workflow**.
+Ten spustí tady workflow **Release APK**, které stáhne větev `master` ze soukromého repozitáře, spustí testy,
+sestaví a podepíše APK a zveřejní ho tady. Po úspěchu spustí v `book-shelf` workflow **Publish release**,
+které označí sestavený commit tagem verze a uloží tam kopii vydání. Jde ho spustit i ručně přímo tady.
 
 Potřebuje secrets `SOURCE_TOKEN` (fine-grained token, jen `book-shelf`, Contents: Read-only),
+`CALLBACK_TOKEN` (fine-grained token, jen `book-shelf`, Actions: Read and write, k kódu nemá přístup),
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` a `ANDROID_KEY_PASSWORD`.
 
 Repozitář je veřejný včetně výpisů z běhů. Výstup Gradlu se proto nevypisuje a neukládají se žádné artefakty ani cache.

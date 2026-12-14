@@ -9,7 +9,11 @@ name: Release APK
 #  - no caches and no artifacts are stored,
 #  - only GitHub's own actions are used, pinned to a commit.
 #
+# Started from the private repository (its workflow "Dispatch release") or by hand. After the release is created
+# here, "Publish release" is started in Scorpio256/book-shelf: it tags the built commit and keeps a copy.
+#
 # Secrets: SOURCE_TOKEN (fine-grained token, Contents: read-only on Scorpio256/book-shelf only),
+# CALLBACK_TOKEN (fine-grained token, Actions: read and write on Scorpio256/book-shelf only; it cannot touch code),
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 
 on:
@@ -45,13 +49,14 @@ jobs:
       - name: 🔐 Check that all secrets are set
         env:
           SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
+          CALLBACK_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           MISSING=0
-          for v in SOURCE_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+          for v in SOURCE_TOKEN CALLBACK_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [ -z "${!v}" ]; then
               echo "::error::Repository secret $v is missing."
               MISSING=1
@@ -134,3 +139,10 @@ jobs:
             --title "Knihovna $VERSION" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             --latest
+
+      - name: 🏷️ Ask the private repository to tag and copy the release
+        env:
+          GH_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+        run: |
+          gh workflow run publish_release.yml --repo "$SOURCE_REPO" --ref master \
+            -f version="$VERSION" -f commit="$SOURCE_COMMIT"
