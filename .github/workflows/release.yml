@@ -1,6 +1,6 @@
 name: Release APK
 
-# Builds the signed release APK of the private repository Scorpio256/book-shelf and publishes it here.
+# Builds the signed release APK of the private repository urbanec-org/book-shelf and publishes it here.
 # The app reads its updates from the releases of this repository.
 #
 # THIS REPOSITORY IS PUBLIC, and so are its logs, caches and artifacts. Therefore:
@@ -10,10 +10,10 @@ name: Release APK
 #  - only GitHub's own actions are used, pinned to a commit.
 #
 # Started from the private repository (its workflow "Dispatch release") or by hand. After the release is created
-# here, "Publish release" is started in Scorpio256/book-shelf: it tags the built commit and keeps a copy.
+# here, "Publish release" is started in urbanec-org/book-shelf: it tags the built commit and keeps a copy.
 #
-# Secrets: SOURCE_TOKEN (fine-grained token, Contents: read-only on Scorpio256/book-shelf only),
-# CALLBACK_TOKEN (fine-grained token, Actions: read and write on Scorpio256/book-shelf only; it cannot touch code),
+# Secrets: SOURCE_TOKEN (fine-grained token, owner urbanec-org, Contents: read-only on urbanec-org/book-shelf only),
+# CALLBACK_TOKEN (fine-grained token, owner urbanec-org, Actions: read and write on urbanec-org/book-shelf only; it cannot touch code),
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 
 on:
@@ -35,7 +35,7 @@ jobs:
       # Creating the release and its tag in this repository.
       contents: write
     env:
-      SOURCE_REPO: Scorpio256/book-shelf
+      SOURCE_REPO: urbanec-org/book-shelf
       # Certificate of every BookShelf release so far. Another key could not update installed apps.
       CERT_SHA256: 479b76f5fe5f8f2060cdb220a0a0da98c928297ab3009b84083b34267d917312
     steps:
