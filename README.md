@@ -1,10 +1,21 @@
 # Knihovna
 
+> [!IMPORTANT]
+> **Vydání Knihovny se přesunula.** Nové verze najdeš v repozitáři
+> [urbanec-org/book-shelf-rls](https://github.com/urbanec-org/book-shelf-rls/releases/latest),
+> zdrojový kód je v [urbanec-org/book-shelf](https://github.com/urbanec-org/book-shelf).
+> Tento repozitář se už neaktualizuje.
+>
+> **Co s tím jako uživatel?** Stáhni si z nového repozitáře [nejnovější verzi](https://github.com/urbanec-org/book-shelf-rls/releases/latest)
+> a nainstaluj ji přes stávající aplikaci. Knihy ani nastavení se neztratí. Nejnovější verze už kontroluje
+> aktualizace v novém repozitáři, takže se budou nabízet jako dřív. Starší verze se dívají jen sem
+> a nové vydání v aplikaci neuvidí, proto je potřeba přejít ručně jen tentokrát.
+
 **Katalog domácí knihovny v telefonu.** Přiložíš knihu ke kameře a Knihovna ji sama vyfotí, přečte název
 a autora a doplní zbytek z katalogu Národní knihovny ČR. Bez registrace, bez reklam a bez cloudu:
 všechno zůstává v tvém telefonu.
 
-[**⬇ Stáhnout nejnovější verzi**](https://github.com/Scorpio256/book-shelf-releases/releases/latest)
+[**⬇ Stáhnout nejnovější verzi**](https://github.com/urbanec-org/book-shelf-rls/releases/latest)
 
 Aplikace je pro Android 12 a novější. Je zdarma a je v češtině.
 
@@ -60,7 +71,7 @@ Moderní vzhled s tmavým režimem. Barvy se volitelně přizpůsobí tapetě te
 
 ## Instalace
 
-1. V telefonu otevři [nejnovější vydání](https://github.com/Scorpio256/book-shelf-releases/releases/latest).
+1. V telefonu otevři [nejnovější vydání](https://github.com/urbanec-org/book-shelf-rls/releases/latest).
 2. V části **Assets** stáhni soubor `BookShelf-….apk` a otevři ho.
 3. Android se zeptá, jestli smí prohlížeč (nebo Soubory) instalovat aplikace. Povol to a potvrď instalaci.
 4. Spusť **Knihovnu** a povol přístup ke kameře.
@@ -74,7 +85,7 @@ Knihovna se jednou denně při spuštění podívá, jestli je nová verze. Kdy�
 soubor sama stáhne, ověří a spustí instalaci. Knihy i nastavení zůstanou.
 
 Ručně to jde v **Nastavení → O aplikaci**, kde také automatickou kontrolu vypneš.
-Nové verze se dají stáhnout i ručně ze stránky [Vydání](https://github.com/Scorpio256/book-shelf-releases/releases)
+Nové verze se dají stáhnout i ručně ze stránky [Vydání](https://github.com/urbanec-org/book-shelf-rls/releases)
 a nainstalovat přes tu stávající.
 
 Čísla verzí mají tvar `rok.měsíc.pořadí`, například `2026.12.1`.
@@ -95,4 +106,4 @@ SHA-256 otisk certifikátu:
 Aplikace je zdarma. Když se ti líbí, můžeš autora podpořit přes [Revolut](https://revolut.me/scorpio256)
 (odkaz je i v aplikaci v **Nastavení → O aplikaci**).
 
-Zdrojový kód není veřejný. Tento repozitář slouží jen ke zveřejňování instalačních souborů.
+Instalační soubory se zveřejňují v [urbanec-org/book-shelf-rls](https://github.com/urbanec-org/book-shelf-rls), zdrojový kód je v [urbanec-org/book-shelf](https://github.com/urbanec-org/book-shelf).
