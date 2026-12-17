@@ -1,6 +1,6 @@
 name: Release APK
 
-# Builds the signed release APK of the private repository Scorpio256/book-shelf and publishes it here.
+# Builds the signed release APK of the private repository urbanec-org/book-shelf and publishes it here.
 # The app reads its updates from the releases of this repository.
 #
 # THIS REPOSITORY IS PUBLIC, and so are its logs, caches and artifacts. Therefore:
@@ -10,11 +10,14 @@ name: Release APK
 #  - only GitHub's own actions are used, pinned to a commit.
 #
 # Started from the private repository (its workflow "Dispatch release") or by hand. After the release is created
-# here, "Publish release" is started in Scorpio256/book-shelf: it tags the built commit and keeps a copy.
+# here, "Publish release" is started in urbanec-org/book-shelf: it tags the built commit and keeps a copy.
 #
-# Secrets: SOURCE_TOKEN (fine-grained token, Contents: read-only on Scorpio256/book-shelf only),
-# CALLBACK_TOKEN (fine-grained token, Actions: read and write on Scorpio256/book-shelf only; it cannot touch code),
+# Secrets: SHELF_RLS_TOKEN (the one fine-grained token of the organization urbanec-org: Contents: read-only to get the code,
+# Actions: read and write to start "Publish release" in urbanec-org/book-shelf; it cannot change code),
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+#
+# Transition repository: the app moved to urbanec-org/book-shelf and releases to urbanec-org/book-shelf-rls. This repository
+# still builds the transition release, so installs that only know this address receive the version that checks both.
 
 on:
   workflow_dispatch:
@@ -35,7 +38,7 @@ jobs:
       # Creating the release and its tag in this repository.
       contents: write
     env:
-      SOURCE_REPO: Scorpio256/book-shelf
+      SOURCE_REPO: urbanec-org/book-shelf
       # Certificate of every BookShelf release so far. Another key could not update installed apps.
       CERT_SHA256: 479b76f5fe5f8f2060cdb220a0a0da98c928297ab3009b84083b34267d917312
     steps:
@@ -48,15 +51,14 @@ jobs:
 
       - name: 🔐 Check that all secrets are set
         env:
-          SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
-          CALLBACK_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+          SHELF_RLS_TOKEN: ${{ secrets.SHELF_RLS_TOKEN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           MISSING=0
-          for v in SOURCE_TOKEN CALLBACK_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+          for v in SHELF_RLS_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [ -z "${!v}" ]; then
               echo "::error::Repository secret $v is missing."
               MISSING=1
@@ -74,7 +76,7 @@ jobs:
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: master
-          token: ${{ secrets.SOURCE_TOKEN }}
+          token: ${{ secrets.SHELF_RLS_TOKEN }}
           path: source
           # Full history and tags: the version number and the release notes come from them.
           fetch-depth: 0
@@ -142,7 +144,7 @@ jobs:
 
       - name: 🏷️ Ask the private repository to tag and copy the release
         env:
-          GH_TOKEN: ${{ secrets.CALLBACK_TOKEN }}
+          GH_TOKEN: ${{ secrets.SHELF_RLS_TOKEN }}
         run: |
           gh workflow run publish_release.yml --repo "$SOURCE_REPO" --ref master \
             -f version="$VERSION" -f commit="$SOURCE_COMMIT"
